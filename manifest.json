@@ -1,0 +1,14 @@
+{
+  "manifest_version": 3,
+  "name": "自动标签分组助手",
+  "version": "1.2",
+  "description": "自动将新标签加入搜索组，展开分组时折叠其余分组，点击图标一键按域名整理。",
+  "permissions": [
+    "tabs",
+    "tabGroups"
+  ],
+  "action": {},
+  "background": {
+    "service_worker": "background.js"
+  }
+}
