@@ -11,6 +11,19 @@ async function collapseOtherGroups(windowId, expandedGroupId) {
   );
 }
 
+// 匹配根域名或一级子域名，如 cursor.com、www.cursor.com
+function matchesDomainOrSubdomain(url, domain) {
+  try {
+    const hostname = new URL(url).hostname;
+    if (hostname === domain) return true;
+    const suffix = "." + domain;
+    if (!hostname.endsWith(suffix)) return false;
+    return hostname.slice(0, -suffix.length).indexOf(".") === -1;
+  } catch {
+    return false;
+  }
+}
+
 // ====== 功能 1：新建标签创建时立即归入「搜索组」 ======
 chrome.tabs.onCreated.addListener(async (tab) => {
   if (tab.windowId === chrome.windows.WINDOW_ID_NONE) return;
@@ -62,26 +75,37 @@ chrome.action.onClicked.addListener(async (activeTab) => {
     {
       name: "GitHub",
       color: "grey",
-      check: (url) => url.startsWith("https://github.com/"),
+      check: (url) =>
+        ["github.com"].some((domain) =>
+          matchesDomainOrSubdomain(url, domain)
+        ),
     },
     {
       name: "API_FOX",
       color: "blue",
-      check: (url) => url.startsWith("https://app.apifox.com/"),
+      check: (url) =>
+        ["apifox.com"].some((domain) =>
+          matchesDomainOrSubdomain(url, domain)
+        ),
     },
     {
       name: "zhidou_online",
       color: "orange",
       check: (url) =>
+        ["dsers.com", "alphastline.com"].some((domain) =>
+          matchesDomainOrSubdomain(url, domain)
+        ),
+    },
+    {
+      name: "AI",
+      color: "green",
+      check: (url) =>
         [
-          "https://super-dev.dsers.com/",
-          "http://dev.alphastline.com/",
-          "https://www.alphastline.com/",
-          "https://www.dsers.com/",
-          "https://dev.dsers.com/",
-          "https://devpre.dsers.com/",
-          "https://super.dsers.com/",
-        ].some((prefix) => url.startsWith(prefix)),
+          "deepseek.com",
+          "cursor.com",
+          "chatgpt.com",
+          "openai.com",
+        ].some((domain) => matchesDomainOrSubdomain(url, domain)),
     },
     {
       name: "dev",
